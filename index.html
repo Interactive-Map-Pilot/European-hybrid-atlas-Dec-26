@@ -645,7 +645,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
   }
 
   /* ---------------- initial view ---------------- */
-  if (W.bounds && S.restrict_extent) { map.setMaxBounds(L.latLngBounds(W.bounds).pad(0.05)); }
+  // Map extent restriction disabled to allow unrestricted navigation.
 
   /* Atlas V5 - cross-layer analytical filters */
   (function () {
