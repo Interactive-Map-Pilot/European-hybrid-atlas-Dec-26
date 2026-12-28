@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Disruptive Events in Europe 1-25 December 2026</title>
+<title>European Hybrid Campaign Atlas | 1–27 December 2026</title>
 <link rel="stylesheet" href="lib/leaflet/leaflet.css">
 <link rel="stylesheet" href="lib/markercluster/MarkerCluster.css">
 <link rel="stylesheet" href="lib/markercluster/MarkerCluster.Default.css">
@@ -55,6 +55,55 @@
 
   @media print { .leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom
     { display: none; } }
+/* ATLAS V3 START */
+:root{--wm-bg:#0b1f3b !important;--wm-fg:#fff !important}
+html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-color:#0b1f3b !important}
+.leaflet-control-container .wm-box{background:#0b1f3b !important;color:#fff !important;border:1px solid #7195b7 !important;border-radius:8px !important;padding:12px 15px !important;box-shadow:0 4px 16px #0008 !important;font-family:'Noto Sans','Segoe UI',sans-serif !important}
+.leaflet-control-container .wm-title{font-family:'Noto Serif',Georgia,serif !important;font-weight:700 !important;font-size:19px !important;line-height:1.4 !important;color:#fff !important}
+.leaflet-control-container,.leaflet-popup,.leaflet-tooltip,.wm-popup,.wm-filter,.wm-search{font-family:'Noto Sans','Segoe UI',sans-serif !important}
+.leaflet-bar a,.leaflet-control-layers-toggle{background-color:#0b1f3b !important;color:#fff !important;border-color:#7195b7 !important}
+.leaflet-bar a:hover{background-color:#244667 !important}
+.leaflet-control-layers,.leaflet-control-layers-expanded{background:#0b1f3b !important;color:#fff !important;border:1px solid #7195b7 !important;border-radius:7px !important}
+.leaflet-popup-content-wrapper{background:#14263d !important;color:#fff !important;border:1px solid #7195b7 !important;border-radius:8px !important;box-shadow:0 6px 20px #0009 !important}
+.leaflet-popup-tip{background:#14263d !important}.leaflet-popup-close-button{color:#fff !important}
+.leaflet-popup-content{width:min(390px,calc(100vw - 90px)) !important;max-height:65vh;overflow-y:auto;font:13px/1.55 'Noto Sans','Segoe UI',sans-serif !important}
+.wm-popup{width:100%;border-collapse:collapse}.wm-popup td{padding:8px !important;border-bottom:1px solid #ffffff24 !important;vertical-align:top;overflow-wrap:anywhere}.wm-popup td:first-child{color:#a9d8ff !important;font-weight:700;white-space:normal;width:112px}.wm-popup a{color:#8ed5ff !important}
+.wm-search input,.wm-filter select{background:#f6faff !important;color:#17283b !important;border:1px solid #a4b7c8 !important;border-radius:5px !important;padding:7px !important}
+.leaflet-control-container :focus-visible{outline:2px solid #ffe35c;outline-offset:2px}
+@media(max-width:600px){.leaflet-control-container .wm-box{padding:8px 10px !important;font-size:12px !important}.leaflet-control-container .wm-title{font-size:15px !important}}
+/* ATLAS V3 END */
+.atlas-brand{display:flex;align-items:center;gap:0;min-width:0;}
+.atlas-brand-logo{width:58px;height:58px;object-fit:contain;flex-shrink:0;border-radius:50%;}
+.atlas-brand-text{min-width:0;}
+.atlas-brand-title{font-family:'Noto Serif',Georgia,serif;font-size:19px;font-weight:700;line-height:1.25;color:#fff;}
+.atlas-brand-subtitle{font-family:'Noto Sans','Segoe UI',sans-serif;font-size:12px;font-weight:400;line-height:1.45;color:#d4e6f5;margin-top:5px;}
+.leaflet-control-container .wm-box:has(.atlas-brand){max-width:min(560px,calc(100vw - 80px)) !important;}
+@media(max-width:600px){.atlas-brand-logo{width:42px;height:42px}.atlas-brand-title{font-size:15px}.atlas-brand-subtitle{font-size:10px}.atlas-brand{gap:9px}}
+
+
+/* Atlas V5 Explore Events */
+.atlas-explore{width:min(345px,calc(100vw - 80px));max-height:75vh;overflow:auto;box-sizing:border-box;}
+.atlas-explore h2{font:700 18px 'Noto Serif',Georgia,serif;margin:0 0 10px;color:#fff;}
+.atlas-explore fieldset{border:1px solid #6b8299;border-radius:6px;padding:8px 10px;margin:9px 0;min-width:0;}
+.atlas-explore legend{color:#b6dcfa;font-weight:700;padding:0 5px;}
+.atlas-explore label{display:block;color:#fff;font:13px/1.4 'Noto Sans','Segoe UI',sans-serif;margin:4px 0;}
+.atlas-explore input[type=date],.atlas-explore input[type=search]{width:100%;box-sizing:border-box;background:#f5f9ff;color:#15283c;border:1px solid #a4b7c8;border-radius:4px;padding:6px;}
+.atlas-explore .atlas-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.atlas-explore .atlas-options{max-height:130px;overflow:auto;background:#102a49;border-radius:5px;padding:5px 8px;}
+.atlas-explore .atlas-options label{display:flex;align-items:flex-start;gap:7px;cursor:pointer;}
+.atlas-explore .atlas-actions{display:flex;gap:8px;margin-top:10px;}
+.atlas-explore button{border:1px solid #9cb8ce;background:#d4eafa;color:#0b1f3b;padding:7px 10px;border-radius:5px;font-weight:700;cursor:pointer;}
+.atlas-explore button:hover{background:#fff;}
+.atlas-explore .atlas-count{color:#d5edff;margin:9px 0 0;font-size:13px;}
+.atlas-explore .atlas-error{color:#ffcf8d;font-size:12px;min-height:1em;}
+.atlas-explore-toggle{display:block;cursor:pointer;font:700 14px 'Noto Sans','Segoe UI',sans-serif;color:#fff;background:#0b1f3b;border:1px solid #6b8299;border-radius:6px;padding:8px 11px;box-shadow:0 2px 8px #0007;}
+.atlas-explore-toggle:focus-visible,.atlas-explore :focus-visible{outline:2px solid #ffe35c;outline-offset:2px;}
+@media(max-width:480px){.atlas-explore{width:min(285px,calc(100vw - 65px));max-height:65vh}.atlas-explore .atlas-dates{grid-template-columns:1fr}}
+
+.atlas-magnitude{margin:10px 0;padding:9px;border:1px solid #6b8299;border-radius:6px;color:#fff}
+.atlas-magnitude label{display:block;font-weight:700}.atlas-magnitude input{width:100%;accent-color:#ffe36b}
+.atlas-timeline{background:#0b1f3b;color:#fff;border:1px solid #6b8299;border-radius:8px;padding:10px 16px;width:min(780px,calc(100vw - 80px));box-sizing:border-box;box-shadow:0 4px 14px #0008;font:13px 'Noto Sans','Segoe UI',sans-serif}
+.atlas-timeline input{width:100%;accent-color:#ffe36b}.atlas-timeline-header{display:flex;justify-content:space-between;gap:12px;margin-bottom:5px}.atlas-timeline[hidden]{display:none !important}
 </style>
 </head>
 <body>
@@ -238,16 +287,12 @@
     c.onAdd = function () { var d = box(''); d.innerHTML = html; return d; };
     c.addTo(map);
   }
-  if (S.title !== 'None') { textBox(S.title, '<div class="wm-title">' + esc(W.title) + '</div>'); }
+  if (S.title !== 'None') { textBox(S.title, '<div class="atlas-brand"><div class="atlas-brand-text"><div class="atlas-brand-title">European Hybrid Campaign Atlas</div><div class="atlas-brand-subtitle">Disruptive and Response Activity | 1–27 December 2026</div></div></div>'); }
   if (S.abstract !== 'None' && W.abstract) {
     textBox(S.abstract, '<div>' + esc(W.abstract).replace(/\n/g, '<br>') + '</div>');
   }
 
-  if (S.layers_list !== 'None') {
-    var ctl = L.control.layers(S.basemap === 'None' ? null : bases, null,
-                               { collapsed: S.layers_list === 'Collapsed', position: 'topright' }).addTo(map);
-    W.layers.slice().reverse().forEach(function (l) { ctl.addOverlay(l._leaflet, esc(l.name)); });
-  }
+  // Atlas V5: layer selector removed; Explore Events controls visibility.
   L.control.scale({ imperial: S.measure === 'Imperial' }).addTo(map);
 
   /* ---------------- filter panel ---------------- */
@@ -261,7 +306,7 @@
     l._shown = keep;
   }
 
-  if (S.filter_panel) {
+  if (false && S.filter_panel) {
     var filterable = W.layers.filter(function (l) { return l.kind === 'vector' && l.filter_field; });
     if (filterable.length) {
       var fc = L.control({ position: 'topright' });
@@ -584,7 +629,133 @@
   }
 
   /* ---------------- initial view ---------------- */
-  if (W.bounds && S.restrict_extent) { map.setMaxBounds(L.latLngBounds(W.bounds).pad(0.05)); }
+  // Map extent restriction disabled to allow unrestricted navigation.
+
+  /* Atlas V5 - cross-layer analytical filters */
+  (function () {
+    var events = W.layers.filter(function(l) {return l.kind === 'vector' && /disrupt|response/i.test(l.name || '') && l._all;});
+    if (!events.length) return;
+    var state = {start:'',end:'',types:[],countries:[],activity:'both'};
+    var eventItems=[];
+    events.forEach(function(l){
+      var activity=/response/i.test(l.name)?'response':'disruptive';
+      l._all.forEach(function(lyr){
+        var p=(lyr.feature && lyr.feature.properties)||{};
+        eventItems.push({layer:l,lyr:lyr,p:p,activity:activity,date:String(p.Date_iso||'').slice(0,10),type:String(p['Event Type']||''),country:String(p.Country||'')});
+      });
+    });
+    var types=Array.from(new Set(eventItems.map(function(x){return x.type;}).filter(Boolean))).sort();
+    var countries=Array.from(new Set(eventItems.map(function(x){return x.country;}).filter(Boolean))).sort();
+    var panel,button,count,error,start,end,activity,typesBox,countriesBox;
+    var magnitude=0, magnitudeInput, magnitudeValue, timelineWrap, timelineInput, timelineDate;
+    var timelineActive=false, timelineDay='', flashTimers=new Map();
+    var scores=eventItems.map(function(it){return Number(it.p['Disruption Magnitude']);}).filter(function(n){return Number.isFinite(n)&&n>=0;});
+    var maxScore=Math.max(1,...scores);
+    eventItems.forEach(function(it){
+      it.score=Number(it.p['Disruption Magnitude']);
+      it.hasScore=it.p['Disruption Magnitude']!==undefined && it.p['Disruption Magnitude']!==null && Number.isFinite(it.score) && it.score>=0;
+      it.originalRadius=typeof it.lyr.getRadius==='function'?it.lyr.getRadius():6;
+      it.originalStyle=it.layer.style;
+    });
+    function styleItem(it,opacity){
+      if(typeof it.lyr.setStyle!=='function')return;
+      var relative=it.hasScore?Math.sqrt(it.score/maxScore):0;
+      var radius=it.originalRadius+(18-it.originalRadius)*relative*(magnitude/100);
+      it.lyr.setStyle({radius:radius,opacity:opacity,fillOpacity:opacity});
+    }
+    function clearFlashes(){flashTimers.forEach(function(t){clearTimeout(t);});flashTimers.clear();}
+    function dayNumber(d){return Math.floor(Date.parse(d+'T00:00:00Z')/86400000);}
+    function timelineUpdate(day,previous){
+      timelineDay=day;clearFlashes();
+      var forward=!previous || day>=previous;
+      eventItems.forEach(function(it){
+        if(!matching(it))return;
+        if(!it.date || it.date>day)return;
+        var flash=forward && previous && it.date>previous && it.date<=day;
+        if(flash){flashTimers.set(it.lyr,setTimeout(function(){styleItem(it,.3);flashTimers.delete(it.lyr);},2000));}
+      });
+      refresh();
+      flashTimers.forEach(function(timer,lyr){var it=eventItems.find(function(x){return x.lyr===lyr;});if(it)styleItem(it,1);});
+      if(timelineDate)timelineDate.textContent=day;
+    }
+    function configureTimeline(){
+      clearFlashes();timelineActive=!!(state.start&&state.end);
+      timelineWrap.hidden=!timelineActive;
+      if(!timelineActive){timelineDay='';refresh();return;}
+      var days=Math.max(0,dayNumber(state.end)-dayNumber(state.start));
+      timelineInput.min='0';timelineInput.max=String(days);timelineInput.value='0';
+      timelineDay=state.start;timelineDate.textContent=timelineDay;refresh();
+    }
+
+    function matching(it){
+      return (!state.start || it.date>=state.start) && (!state.end || it.date<=state.end) &&
+        (!state.types.length || state.types.indexOf(it.type)>=0) &&
+        (!state.countries.length || state.countries.indexOf(it.country)>=0) &&
+        (state.activity==='both' || it.activity===state.activity) && (!timelineActive || (it.date && it.date<=timelineDay));
+    }
+    function refresh(){
+      events.forEach(function(l){
+        if(!map.hasLayer(l._leaflet)) l._leaflet.addTo(map);
+        var keep=eventItems.filter(function(it){return it.layer===l && matching(it);}).map(function(it){return it.lyr;});
+        if(l._cg){l._cg.clearLayers();l._cg.addLayers(keep);}
+        else{l._gj.clearLayers();keep.forEach(function(lyr){l._gj.addLayer(lyr);});}
+        l._shown=keep;
+      });
+      eventItems.forEach(function(it){if(matching(it))styleItem(it,timelineActive?.3:1);});
+      var n=eventItems.filter(matching).length;
+      var visible=eventItems.filter(function(it){return matching(it) && map.hasLayer(it.layer._leaflet);}).length;
+      if(count)count.textContent='Matching '+n+' of '+eventItems.length+' records; '+visible+' currently visible.';
+    }
+    function options(box,values){
+      values.forEach(function(v){
+        var lab=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.value=v;
+        var txt=document.createElement('span');txt.textContent=v;lab.appendChild(cb);lab.appendChild(txt);box.appendChild(lab);
+      });
+    }
+    function chosen(box){return Array.from(box.querySelectorAll('input[type=checkbox]:checked')).map(function(x){return x.value;});}
+    function clearChoices(box){box.querySelectorAll('input[type=checkbox]').forEach(function(x){x.checked=false;});}
+    var control=L.control({position:'topleft'});
+    control.onAdd=function(){
+      var wrap=L.DomUtil.create('div','atlas-explore-wrap');
+      L.DomEvent.disableClickPropagation(wrap);L.DomEvent.disableScrollPropagation(wrap);
+      button=document.createElement('button');button.type='button';button.className='atlas-explore-toggle';button.textContent='Explore Events ▾';button.setAttribute('aria-expanded','false');wrap.appendChild(button);
+      panel=document.createElement('div');panel.className='wm-box atlas-explore';panel.hidden=true;panel.style.display='none';wrap.appendChild(panel);
+      var h=document.createElement('h2');h.textContent='Explore Events';panel.appendChild(h);
+      var dates=document.createElement('fieldset');dates.innerHTML='<legend>Date range (inclusive)</legend><div class="atlas-dates"><label>From<input type="date" id="atlas-from"></label><label>To<input type="date" id="atlas-to"></label></div>';panel.appendChild(dates);
+      start=dates.querySelector('#atlas-from');end=dates.querySelector('#atlas-to');
+      var af=document.createElement('fieldset');af.innerHTML='<legend>Activity</legend><label><select aria-label="Activity classification" style="width:100%;padding:7px;background:#f5f9ff;color:#15283c"><option value="both">Both</option><option value="disruptive">Disruptive</option><option value="response">Response</option></select></label>';panel.appendChild(af);activity=af.querySelector('select');
+      function makeMulti(title,values){var f=document.createElement('fieldset');var leg=document.createElement('legend');leg.textContent=title+' (multiple)';f.appendChild(leg);var search=document.createElement('input');search.type='search';search.placeholder='Find '+title.toLowerCase();search.setAttribute('aria-label','Search '+title.toLowerCase());f.appendChild(search);var box=document.createElement('div');box.className='atlas-options';options(box,values);f.appendChild(box);search.addEventListener('input',function(){var q=search.value.toLowerCase();box.querySelectorAll('label').forEach(function(l){l.style.display=l.textContent.toLowerCase().includes(q)?'flex':'none';});});panel.appendChild(f);return box;}
+      typesBox=makeMulti('Event type',types);countriesBox=makeMulti('Country',countries);
+      var mag=document.createElement('div');mag.className='atlas-magnitude';
+      mag.innerHTML='<label for="atlas-magnitude">Disruption Magnitude: <output id="atlas-mag-value">Off</output></label><input id="atlas-magnitude" type="range" min="0" max="100" step="5" value="0"><small>Controls marker size, not event selection.</small>';
+      panel.appendChild(mag);magnitudeInput=mag.querySelector('input');magnitudeValue=mag.querySelector('output');
+      magnitudeInput.addEventListener('input',function(){magnitude=Number(this.value);magnitudeValue.textContent=magnitude?magnitude+'%':'Off';refresh();});
+      var actions=document.createElement('div');actions.className='atlas-actions';
+      var apply=document.createElement('button');apply.type='button';apply.textContent='Apply filters';
+      var reset=document.createElement('button');reset.type='button';reset.textContent='Reset';actions.appendChild(apply);actions.appendChild(reset);panel.appendChild(actions);
+      error=document.createElement('div');error.className='atlas-error';error.setAttribute('role','alert');panel.appendChild(error);
+      count=document.createElement('p');count.className='atlas-count';count.setAttribute('aria-live','polite');panel.appendChild(count);
+      button.addEventListener('click',function(){var open=panel.hidden;panel.hidden=!open;panel.style.display=open?'block':'none';button.textContent=open?'Explore Events ▴':'Explore Events ▾';button.setAttribute('aria-expanded',String(open));});
+      apply.addEventListener('click',function(){if(start.value && end.value && start.value>end.value){error.textContent='The From date must be on or before the To date.';return;}error.textContent='';state={start:start.value,end:end.value,types:chosen(typesBox),countries:chosen(countriesBox),activity:activity.value};configureTimeline();});
+      reset.addEventListener('click',function(){start.value='';end.value='';activity.value='both';clearChoices(typesBox);clearChoices(countriesBox);typesBox.parentElement.querySelector('input[type=search]').value='';countriesBox.parentElement.querySelector('input[type=search]').value='';[typesBox,countriesBox].forEach(function(box){box.querySelectorAll('label').forEach(function(l){l.style.display='flex';});});state={start:'',end:'',types:[],countries:[],activity:'both'};error.textContent='';configureTimeline();});
+      return wrap;
+    };
+    var tc=L.control({position:'bottomleft'});
+    tc.onAdd=function(){
+      timelineWrap=L.DomUtil.create('div','atlas-timeline');timelineWrap.hidden=true;
+      L.DomEvent.disableClickPropagation(timelineWrap);L.DomEvent.disableScrollPropagation(timelineWrap);
+      timelineWrap.innerHTML='<div class="atlas-timeline-header"><strong>Event chronology</strong><span id="atlas-current-day"></span></div><input type="range" min="0" max="1" value="0" step="1" aria-label="Move through selected date range"><div style="font-size:11px;margin-top:4px">New events illuminate for 2 seconds, then remain at 30% opacity.</div>';
+      timelineInput=timelineWrap.querySelector('input');timelineDate=timelineWrap.querySelector('#atlas-current-day');
+      timelineInput.addEventListener('input',function(){var previous=timelineDay;var d=new Date(Date.parse(state.start+'T00:00:00Z')+Number(this.value)*86400000).toISOString().slice(0,10);timelineUpdate(d,previous);});
+      return timelineWrap;
+    };
+    tc.addTo(map);
+    control.addTo(map);
+    map.on('overlayadd overlayremove',function(){if(count)refreshCount();});
+    function refreshCount(){var visible=eventItems.filter(function(it){return matching(it)&&map.hasLayer(it.layer._leaflet);}).length;count.textContent='Matching '+eventItems.filter(matching).length+' of '+eventItems.length+' records; '+visible+' currently visible.';}
+    refreshCount();
+  })();
+
 })();
 </script>
 </body>
