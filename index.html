@@ -303,7 +303,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
     c.onAdd = function () { var d = box(''); d.innerHTML = html; return d; };
     c.addTo(map);
   }
-  if (S.title !== 'None') { textBox('upper right', '<div class="atlas-brand"><div class="atlas-brand-text"><div class="atlas-brand-title">Jon&#39;s European Hybrid AtlasEuropean Hybrid Campaign Atlas</div><div class="atlas-brand-subtitle">Disruptive and Response Activity | 1–27 December 2026</div></div></div>'); }
+  if (S.title !== 'None') { textBox('upper right', '<div class="atlas-brand"><div class="atlas-brand-text"><div class="atlas-brand-title">Jon&#39;s European Hybrid Atlas</div><div class="atlas-brand-subtitle">Disruptive and Response Activity | 1–27 December 2026</div></div></div>'); }
   if (S.abstract !== 'None' && W.abstract) {
     textBox(S.abstract, '<div>' + esc(W.abstract).replace(/\n/g, '<br>') + '</div>');
   }
