@@ -3,7 +3,7 @@
 <head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jon's European Hybrid Campaign Atlas | 1–29 December 2026</title>
+<title>European Hybrid Campaign Atlas | 1–29 December 2026</title>
 <link rel="stylesheet" href="lib/leaflet/leaflet.css">
 <link rel="stylesheet" href="lib/markercluster/MarkerCluster.css">
 <link rel="stylesheet" href="lib/markercluster/MarkerCluster.Default.css">
@@ -120,6 +120,13 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
  .leaflet-top.leaflet-left .atlas-explore{max-height:calc(100vh - 270px);}
  .leaflet-bottom.leaflet-right .atlas-timeline{width:calc(100vw - 24px);margin-right:12px;}
 }
+
+  /* Atlas V7: zoom-dependent, mixed-activity event clusters */
+  .atlas-cluster-icon{background:transparent;border:0}
+  .atlas-cluster-disc{width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:2px solid #dceaf6;background:#102a49;box-shadow:0 2px 10px #000a;display:flex;align-items:center;justify-content:center;gap:4px;color:white;font:700 14px 'Noto Sans','Segoe UI',sans-serif}
+  .atlas-cluster-disc .disruptive{color:#f1df8b}.atlas-cluster-disc .response{color:#75dc8a}
+  .atlas-cluster-disc .separator{opacity:.65;font-weight:400}
+  .atlas-cluster-disc.single{font-size:15px}
 </style>
 </head>
 <body>
@@ -303,7 +310,29 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
     c.onAdd = function () { var d = box(''); d.innerHTML = html; return d; };
     c.addTo(map);
   }
-  if (S.title !== 'None') { textBox('upper right', '<div class="atlas-brand"><div class="atlas-brand-text"><div class="atlas-brand-title">Jon&#39;s European Hybrid Atlas</div><div class="atlas-brand-subtitle">Disruptive and Response Activity | 1–29 December 2026</div></div></div>'); }
+  if (S.title !== 'None') { textBox('upper right', '<div class="atlas-brand"><div class="atlas-brand-text"><div class="atlas-brand-title">European Hybrid Campaign Atlas</div><div class="atlas-brand-subtitle">Disruptive and Response Activity | 1–29 December 2026</div></div></div>'); }
+    /* Reporting-period title: fixed start; end advances with newer exported Date_iso.
+       Current minimum cutoff is 29 December 2026 because this data.js predates it. */
+    (function updateReportingTitle(){
+      var start='2026-12-01', end='2026-12-29';
+      W.layers.filter(function(l){return l.kind==='vector' && /disrupt|response/i.test(l.name||'');})
+        .forEach(function(l){
+          ((l.geojson && l.geojson.features)||[]).forEach(function(f){
+            var date=String((f.properties||{}).Date_iso||'').slice(0,10);
+            if(/^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) && date>end)end=date;
+          });
+        });
+      function formatDay(iso){
+        var parts=iso.split('-');
+        return Number(parts[2])+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][Number(parts[1])-1]+' '+parts[0];
+      }
+      var a=start.split('-'),b=end.split('-');
+      var period=a[0]===b[0] && a[1]===b[1] ? Number(a[2])+'–'+formatDay(end) : formatDay(start)+' – '+formatDay(end);
+      var subtitle='Disruptive and Response Activity | '+period;
+      var el=document.querySelector('.atlas-brand-subtitle');
+      if(el)el.textContent=subtitle;
+      document.title='European Hybrid Campaign Atlas | '+period;
+    })();
   if (S.abstract !== 'None' && W.abstract) {
     textBox(S.abstract, '<div>' + esc(W.abstract).replace(/\n/g, '<br>') + '</div>');
   }
@@ -709,6 +738,88 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
         (!state.countries.length || state.countries.indexOf(it.country)>=0) &&
         (state.activity==='both' || it.activity===state.activity) && (!timelineActive || (it.date && it.date<=timelineDay));
     }
+      /* Cluster only currently selected, screen-overlapping point markers.
+         The source features and their popups remain untouched. */
+      var clusterOverlay=L.layerGroup().addTo(map);
+      var spiderOverlay=L.layerGroup().addTo(map);
+      var expanded=new Map(); // keyed by constituent feature identities; never alters GeoJSON
+      eventItems.forEach(function(it,i){it._clusterIndex=i;});
+      function spider(group,center){
+        var n=group.length;
+        var maxR=Math.max.apply(null,group.map(function(p){return p.r;}));
+        var ring=Math.max(23,(maxR+6)*n/Math.PI);
+        var origin=map.latLngToLayerPoint(center);
+        group.forEach(function(p,i){
+          var angle=-Math.PI/2+(n===4?Math.PI/12:0)+2*Math.PI*i/n;
+          var end=map.layerPointToLatLng(L.point(origin.x+ring*Math.cos(angle),origin.y+ring*Math.sin(angle)));
+          L.polyline([center,end],{color:'#c5d7e8',weight:1.5,opacity:.85,interactive:false}).addTo(spiderOverlay);
+          var style=Object.assign({},p.it.lyr.options,{radius:p.r,opacity:1,fillOpacity:1});
+          var marker=L.circleMarker(end,style).addTo(spiderOverlay);
+          marker.bindPopup(function(){return popupHtml(p.it.layer,p.it.p,p.it.lyr);},{autoPan:true});
+          marker.on('mouseover',function(){marker.openPopup();});
+          marker.on('mouseout',function(){if(!marker._atlasPinned)marker.closePopup();});
+          marker.on('click',function(){marker._atlasPinned=true;marker.openPopup();});
+          marker.on('popupclose',function(){marker._atlasPinned=false;});
+        });
+      }
+      var clusterBusy=false;
+      function updateClusters(){
+        if(clusterBusy)return;
+        clusterBusy=true;
+        try{
+          clusterOverlay.clearLayers();spiderOverlay.clearLayers();
+          expanded.forEach(function(openZoom,key){if(map.getZoom()<openZoom)expanded.delete(key);});
+          var candidates=eventItems.filter(function(it){return matching(it)&&it.lyr.getLatLng&&typeof it.lyr.getRadius==='function';});
+          var points=candidates.map(function(it){
+            var pt=map.latLngToLayerPoint(it.lyr.getLatLng());
+            var rel=it.hasScore?Math.sqrt(it.score/maxScore):0;
+            return {it:it,pt:pt,r:it.originalRadius+(18-it.originalRadius)*rel*(magnitude/100)};
+          });
+          var parent=points.map(function(_,i){return i;});
+          function root(i){while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;}
+          function join(a,b){a=root(a);b=root(b);if(a!==b)parent[b]=a;}
+          for(var i=0;i<points.length;i++)for(var j=i+1;j<points.length;j++){
+            var dx=points[i].pt.x-points[j].pt.x,dy=points[i].pt.y-points[j].pt.y;
+            var limit=points[i].r+points[j].r+3;
+            if(dx*dx+dy*dy<=limit*limit)join(i,j);
+          }
+          var groups=new Map();
+          points.forEach(function(p,i){var k=root(i);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p);});
+          groups.forEach(function(group){
+            if(group.length<2)return;
+            var d=0,r=0,x=0,y=0,area=0;
+            group.forEach(function(p){if(p.it.activity==='response')r++;else d++;x+=p.pt.x;y+=p.pt.y;area+=p.r*p.r;});
+            var radius=Math.max(27,Math.sqrt(area));
+            var size=Math.ceil(radius*2);
+            var body=d&&r?'<span class="disruptive">'+d+'</span><span class="separator">/</span><span class="response">'+r+'</span>':
+              '<span class="'+(r?'response':'disruptive')+'">'+group.length+'</span>';
+            var icon=L.divIcon({className:'atlas-cluster-icon',html:'<div class="atlas-cluster-disc '+(d&&r?'mixed':'single')+'" style="width:'+size+'px;height:'+size+'px;background:#102a49;border:2px solid #dceaf6;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;color:white;font-weight:700;font-size:15px;box-shadow:0 2px 10px #000a">'+body+'</div>',iconSize:[size,size],iconAnchor:[size/2,size/2]});
+            var center=map.layerPointToLatLng(L.point(x/group.length,y/group.length));
+            var key=group.map(function(p){return p.it._clusterIndex;}).sort(function(a,b){return a-b;}).join(',');
+            var sameLocation=group.every(function(p){return p.it.lyr.getLatLng().equals(group[0].it.lyr.getLatLng());});
+            // At high zoom, identical coordinates may spider automatically if there is room.
+            var room=points.every(function(p){
+              if(group.indexOf(p)>=0)return true;
+              var dx=p.pt.x-x/group.length,dy=p.pt.y-y/group.length;
+              return dx*dx+dy*dy>160*160;
+            });
+            var automatic=sameLocation && map.getZoom()>=12 && room;
+            if(expanded.has(key)||automatic){
+              spider(group,center);
+            }else{
+              var marker=L.marker(center,{icon:icon,keyboard:true,title:group.length+' events: '+d+' disruptive, '+r+' response. Click to expand.'});
+              marker.on('click',function(){expanded.set(key,map.getZoom());refresh();});
+              marker.addTo(clusterOverlay);
+            }
+            group.forEach(function(p){
+              var l=p.it.layer;
+              if(l._cg)l._cg.removeLayer(p.it.lyr);
+              else l._gj.removeLayer(p.it.lyr);
+            });
+          });
+        }finally{clusterBusy=false;}
+      }
+      map.on('zoomend moveend',function(){refresh();});
     function refresh(){
       events.forEach(function(l){
         if(!map.hasLayer(l._leaflet)) l._leaflet.addTo(map);
@@ -721,6 +832,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
       var n=eventItems.filter(matching).length;
       var visible=eventItems.filter(function(it){return matching(it) && map.hasLayer(it.layer._leaflet);}).length;
       if(count)count.textContent='Matching '+n+' of '+eventItems.length+' records; '+visible+' currently visible.';
+        updateClusters();
     }
     function options(box,values){
       values.forEach(function(v){
@@ -770,10 +882,13 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
     map.on('overlayadd overlayremove',function(){if(count)refreshCount();});
     function refreshCount(){var visible=eventItems.filter(function(it){return matching(it)&&map.hasLayer(it.layer._leaflet);}).length;count.textContent='Matching '+eventItems.filter(matching).length+' of '+eventItems.length+' records; '+visible+' currently visible.';}
     refreshCount();
+    // Initialise clustering after Leaflet has established the first map view and layout.
+    map.whenReady(function(){
+      requestAnimationFrame(function(){refresh();});
+    });
   })();
 
 })();
 </script>
 </body>
 </html>
-
