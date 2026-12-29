@@ -127,6 +127,25 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
   .atlas-cluster-disc .disruptive{color:#f1df8b}.atlas-cluster-disc .response{color:#75dc8a}
   .atlas-cluster-disc .separator{opacity:.65;font-weight:400}
   .atlas-cluster-disc.single{font-size:15px}
+
+/* Atlas V9 contextual User Guide */
+.atlas-guide-control{margin:0 12px 29px 0!important;position:relative;z-index:1200}
+.atlas-guide-button{background:#0b1f3b;color:#fff;border:1px solid #91b6d4;border-radius:7px;padding:9px 15px;font:700 13px 'Noto Sans','Segoe UI',sans-serif;box-shadow:0 3px 12px #0009;cursor:pointer}
+.atlas-guide-button:hover,.atlas-guide-button:focus-visible{background:#244667;outline:2px solid #ffe36b;outline-offset:2px}
+.atlas-guide-panel{position:absolute;right:0;bottom:46px;width:min(355px,calc(100vw - 28px));max-height:min(65vh,530px);overflow:auto;box-sizing:border-box;background:#0b1f3b;color:#fff;border:1px solid #91b6d4;border-radius:9px;padding:15px;box-shadow:0 6px 24px #000b;font:13px/1.55 'Noto Sans','Segoe UI',sans-serif}
+.atlas-guide-panel[hidden]{display:none!important}.atlas-guide-panel h2{font:700 19px 'Noto Serif',Georgia,serif;margin:0 0 8px}.atlas-guide-panel h3{font-size:15px;margin:10px 0 5px;color:#ffe36b}.atlas-guide-panel p{margin:5px 0 10px}.atlas-guide-topics{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.atlas-guide-topics button{background:#173b5b;border:1px solid #7296b8;border-radius:5px;color:white;padding:5px 8px;cursor:pointer;font:inherit}
+.atlas-guide-topics button[aria-pressed=true]{background:#ffe36b;color:#0b1f3b}.atlas-guide-topics button:focus-visible{outline:2px solid #ffe36b;outline-offset:2px}
+.atlas-guide-active .atlas-explore-toggle,.atlas-guide-active .atlas-magnitude,.atlas-guide-active .atlas-timeline,.atlas-guide-active .atlas-cluster-icon,.atlas-guide-active .leaflet-top.leaflet-left .leaflet-bar{outline:2px solid #ffe36b99;outline-offset:2px}
+.atlas-guide-highlight{outline:3px solid #ffe36b!important;outline-offset:3px!important;box-shadow:0 0 0 6px #ffe36b45!important}
+.atlas-guide-hint{color:#b6dcfa;font-size:12px}.atlas-guide-panel a{color:#9bd9ff}
+@media(max-width:600px){.atlas-guide-panel{max-height:52vh}.atlas-guide-control{margin-bottom:27px!important}}
+
+/* Guide button is now inside the title box, below the reporting-period subtitle. */
+.atlas-brand-text{position:relative}
+.atlas-brand-text .atlas-guide-control{display:block;margin:9px 0 0!important;position:relative;z-index:1200}
+.atlas-brand-text .atlas-guide-button{padding:5px 11px;font-size:12px}
+.atlas-brand-text .atlas-guide-panel{top:calc(100% + 6px);bottom:auto;right:0;width:min(355px,calc(100vw - 28px));z-index:1500}
 </style>
 </head>
 <body>
@@ -888,6 +907,74 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
     });
   })();
 
+})();
+
+/* Contextual Atlas guide: independent of data, filtering and map layer logic. */
+(function(){
+  var topics=[
+    ['overview','Getting started','The Atlas maps reported disruptive activity and European responses. Pan and zoom to explore the distribution; select or hover over an event to inspect its recorded details. The Atlas is an aid to assessment, not proof of hostile-state attribution.'],
+    ['navigation','Map navigation','Use + and − to change scale, the house icon to restore the European extent, and the four-corner icon for fullscreen. Drag the map to pan.'],
+    ['filters','Explore Events','Open Explore Events to select an inclusive From/To date range, disruptive or response activity (or both), multiple event types and countries. Select Apply filters; Reset clears the selection. The counter reports matching records. Filters work together.'],
+    ['magnitude','Disruption Magnitude','The slider increases symbol-size differentiation according to assessed Disruption Magnitude. It changes visual emphasis, not which events are selected. Cluster circles also respond to their constituent marker sizes. The score is an analytical assessment, not a physical damage measurement.'],
+    ['clusters','Event clusters','Overlapping markers combine into dark-blue numbered circles. A single number is the count for one class; mixed clusters show disruptive events in yellow and responses in green. For example, 3 / 2 means three disruptive events and two responses. Hover to read the counts; zoom to separate events where possible.'],
+    ['spiders','Spiderfying','Click a cluster to expand its individual markers around their shared location, connected by thin lines. Hover over each marker for event details. The expansion persists at the same or closer zoom and collapses when zooming out; some identical-coordinate events expand automatically at close zoom. The displacement is only visual: recorded coordinates do not change.'],
+    ['chronology','Event chronology','After applying both From and To dates, a timeline appears at the bottom. Move forward to reveal events as their recorded dates are reached: newly reached events appear at full opacity for two seconds, then fade to 30%. Moving backwards removes later events. Other filters remain active.'],
+    ['responses','Disruptive activity and responses','Choose Disruptive, Response or Both under Activity. Governmental responses are recorded separately and do not in themselves verify attribution of the underlying incident.'],
+    ['limitations','Interpretation and limitations','Records are based on open-source reporting with differing attribution confidence and geographic precision. Inclusion does not establish Russian or other foreign-state responsibility. Display locations may be representative; use the underlying reporting and methodological qualifications when drawing conclusions.']
+  ];
+  var guide=L.control({position:'bottomright'}),wrap,button,panel,heading,body,topicsBox,highlight=null,active=false,current='overview',openedExplore=false;
+  function clearHighlight(){if(highlight){highlight.classList.remove('atlas-guide-highlight');highlight=null;}}
+  function show(key){
+    current=key;var item=topics.find(function(t){return t[0]===key;})||topics[0];
+    heading.textContent=item[1];body.textContent=item[2];
+    topicsBox.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.topic===key));});
+  }
+  function setActive(value){
+    var explore=document.querySelector('.atlas-explore-toggle');
+    if(value){
+      openedExplore=!!(explore && explore.getAttribute('aria-expanded')==='false');
+      if(openedExplore)explore.click();
+    }else{
+      if(openedExplore && explore && explore.getAttribute('aria-expanded')==='true')explore.click();
+      openedExplore=false;
+    }
+    active=value;document.body.classList.toggle('atlas-guide-active',value);
+    panel.hidden=!value;button.textContent=value?'Close Guide':'User Guide';
+    button.setAttribute('aria-expanded',String(value));
+    if(!value)clearHighlight();else show(current);
+  }
+  guide.onAdd=function(){
+    wrap=L.DomUtil.create('div','atlas-guide-control');
+    L.DomEvent.disableClickPropagation(wrap);L.DomEvent.disableScrollPropagation(wrap);
+    button=document.createElement('button');button.type='button';button.className='atlas-guide-button';button.textContent='User Guide';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','atlas-guide-panel');wrap.appendChild(button);
+    panel=document.createElement('section');panel.id='atlas-guide-panel';panel.className='atlas-guide-panel';panel.hidden=true;panel.setAttribute('aria-label','Interactive Atlas User Guide');
+    panel.innerHTML='<h2>User Guide</h2><p class="atlas-guide-hint">Click a highlighted control to see its explanation, or choose a topic below. The Explore Events menu opens automatically; controls still work normally.</p>';
+    topicsBox=document.createElement('div');topicsBox.className='atlas-guide-topics';panel.appendChild(topicsBox);
+    topics.forEach(function(item){var b=document.createElement('button');b.type='button';b.textContent=item[1];b.dataset.topic=item[0];b.addEventListener('click',function(){clearHighlight();show(item[0]);});topicsBox.appendChild(b);});
+    heading=document.createElement('h3');body=document.createElement('p');body.setAttribute('aria-live','polite');panel.appendChild(heading);panel.appendChild(body);
+    var footer=document.createElement('p');footer.className='atlas-guide-hint';footer.textContent='The guide is explanatory. Event locations, classifications and scores retain the limitations described above.';panel.appendChild(footer);
+    wrap.appendChild(panel);button.addEventListener('click',function(){setActive(!active);});show('overview');return wrap;
+  };
+  var titleHost=document.querySelector('.atlas-brand-text');
+  if(titleHost){titleHost.appendChild(guide.onAdd());}
+  else{guide.addTo(map);}
+  function identify(target){
+    if(!target||!target.closest)return null;
+    var rules=[
+      ['.atlas-cluster-icon','clusters'],['.atlas-timeline','chronology'],['.atlas-magnitude','magnitude'],
+      ['.atlas-explore-toggle','filters'],['.atlas-explore .atlas-dates','filters'],['.atlas-explore fieldset','filters'],['.atlas-explore .atlas-actions','filters'],
+      ['.leaflet-control-zoom','navigation'],['.leaflet-top.leaflet-left .leaflet-bar','navigation'],
+      ['.leaflet-interactive','spiders']
+    ];
+    for(var i=0;i<rules.length;i++){var found=target.closest(rules[i][0]);if(found)return {el:found,key:rules[i][1]};}
+    return null;
+  }
+  function inspect(e){if(!active||panel.contains(e.target)||wrap.contains(e.target))return;var found=identify(e.target);if(!found)return;
+    if(highlight!==found.el){clearHighlight();highlight=found.el;highlight.classList.add('atlas-guide-highlight');}show(found.key);
+  }
+  // Click selects the contextual explanation. Hover does not change it.
+  document.addEventListener('click',inspect,true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&active)setActive(false);});
 })();
 </script>
 </body>
