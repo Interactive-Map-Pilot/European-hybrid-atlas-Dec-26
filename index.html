@@ -207,6 +207,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
 .atlas-spread label{display:block;font-weight:700;font-size:13px}
 .atlas-spread input{width:100%;accent-color:#ffe36b}
 .atlas-spread small{display:block;font-size:10px;color:#d5edff}
+.atlas-popup-down .leaflet-popup-tip-container{display:none !important}
 </style>
 </head>
 <body>
@@ -340,6 +341,30 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
     return html + navButton(centerOf(lay), 'wm-nav');
   }
 
+  // Reposition popups without interfering with Leaflet's transform-based anchoring.
+  map.on('popupopen', function (ev) {
+    var popup = ev.popup;
+    var el = popup.getElement();
+    if (!el) return;
+    el.classList.remove('atlas-popup-down');
+    el.style.translate = '';
+    requestAnimationFrame(function () {
+      if (!popup.isOpen() || !el.isConnected) return;
+      var rect = el.getBoundingClientRect();
+      var bounds = map.getContainer().getBoundingClientRect();
+      if (rect.top < bounds.top + 12) {
+        // CSS translate is independent of Leaflet's own transform property.
+        // Move the popup's upper edge below its marker instead of clipping above.
+        var shift = rect.height + 24;
+        el.style.translate = '0px ' + shift + 'px';
+        el.classList.add('atlas-popup-down');
+      }
+    });
+  });
+  map.on('popupclose', function (ev) {
+    var el = ev.popup.getElement();
+    if (el) { el.classList.remove('atlas-popup-down'); el.style.translate = ''; }
+  });
   /* ---------------- layers ---------------- */
   function makeXyz(l) {
     return L.tileLayer(l.url, {
@@ -364,7 +389,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
       onEachFeature: function (f, lyr) {
         var p = f.properties || {};
         if (hasPopup) {
-          lyr.bindPopup(function (lay) { return popupHtml(l, p, lay); }, { autoPan: !S.popups_hover });
+          lyr.bindPopup(function (lay) { return popupHtml(l, p, lay); }, { autoPan: false });
           if (S.popups_hover) {
             // hover shows the popup, a click pins it so its Navigate button can be used
             var pinned = false;
@@ -873,7 +898,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
           var displayOpacity=(timelineActive?(flashTimers.has(p.it.lyr)?1:.3):1)*iconOpacity;
           var style=Object.assign({},p.it.lyr.options,{radius:p.r,opacity:displayOpacity,fillOpacity:displayOpacity},p.it.activity==='response'?{fillColor:'#000000',color:'#e5eff6',weight:1.5}:{fillColor:'#e90000',color:'#e5eff6',weight:1.5});
           var marker=L.circleMarker(end,style).addTo(spiderOverlay);
-          marker.bindPopup(function(){return popupHtml(p.it.layer,p.it.p,p.it.lyr);},{autoPan:true});
+          marker.bindPopup(function(){return popupHtml(p.it.layer,p.it.p,p.it.lyr);},{autoPan:false});
           marker.on('mouseover',function(){marker.openPopup();});
           marker.on('mouseout',function(){if(!marker._atlasPinned)marker.closePopup();});
           marker.on('click',function(){marker._atlasPinned=true;marker.openPopup();});
