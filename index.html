@@ -217,6 +217,21 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
 .atlas-activity-bar button[aria-pressed="true"]{background:#d4eafa;color:#0b1f3b}
 .atlas-activity-bar button{min-height:45px;line-height:1.25}.atlas-activity-bar button:focus-visible{outline:2px solid #ffe36b;outline-offset:2px}
 .atlas-chronology-note{font-size:12px;color:#ffe36b;margin:3px 0 7px}
+
+/* V11.15: align title and activity panels; marker key in selection buttons */
+.leaflet-top.leaflet-right .wm-box:has(.atlas-brand){width:min(390px,calc(100vw - 155px))!important;max-width:none!important;box-sizing:border-box}
+.leaflet-top.leaflet-right .atlas-activity-panel{width:min(390px,calc(100vw - 155px))!important;max-width:none!important;box-sizing:border-box}
+.atlas-activity-bar button{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 5px;text-align:left;min-width:0}
+.atlas-activity-bar .atlas-activity-label{display:block;line-height:1.25}
+.atlas-activity-bar .atlas-activity-dot{display:block;flex:0 0 13px;width:13px;height:13px;border:1.5px solid #e5eff6;border-radius:50%;box-sizing:border-box}
+.atlas-activity-bar .atlas-dot-red{background:#e90000}
+.atlas-activity-bar .atlas-dot-black{background:#000000}
+.atlas-activity-bar .atlas-activity-dots{display:flex;flex-direction:column;gap:3px}
+@media(max-width:600px){.leaflet-top.leaflet-right .wm-box:has(.atlas-brand),.leaflet-top.leaflet-right .atlas-activity-panel{width:calc(100vw - 105px)!important}}
+
+/* V11.16: consistent left-hand marker-key alignment in all three buttons */
+.atlas-activity-bar button{position:relative;padding-left:30px;justify-content:center}
+.atlas-activity-bar .atlas-activity-dots{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
 </style>
 </head>
 <body>
@@ -1012,7 +1027,16 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
       var activityBar=document.createElement('div');activityBar.className='atlas-activity-bar';
       activityBar.setAttribute('role','group');activityBar.setAttribute('aria-label','Activity');
       [['disruptive','Disruptive Events'],['response','Response Events'],['both','Both']].forEach(function(entry){
-        var b=document.createElement('button');b.type='button';b.textContent=entry[1];b.dataset.activity=entry[0];
+        var b=document.createElement('button');b.type='button';b.dataset.activity=entry[0];
+        var dots=document.createElement('span');dots.className='atlas-activity-dots';dots.setAttribute('aria-hidden','true');
+        (entry[0]==='both'?['red','black']:[entry[0]==='disruptive'?'red':'black']).forEach(function(colour){
+          var dot=document.createElement('span');dot.className='atlas-activity-dot atlas-dot-'+colour;dots.appendChild(dot);
+        });
+        var label=document.createElement('span');label.className='atlas-activity-label';
+        if(entry[0]==='disruptive')label.innerHTML='Disruptive<br>Events';
+        else if(entry[0]==='response')label.innerHTML='Response<br>Events';
+        else label.textContent='Both';
+        b.setAttribute('aria-label',entry[1]);b.appendChild(dots);b.appendChild(label);
         b.setAttribute('aria-pressed',String(entry[0]==='both'));
         b.addEventListener('click',function(){activity.value=entry[0];syncActivityButtons();applyCurrent();});
         activityBar.appendChild(b);activityButtons.push(b);
