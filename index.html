@@ -308,9 +308,34 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
     return esc(t);
   }
   function popupHtml(l, props, lay) {
-    var rows = (l.popup || []).map(function (f) {
-      return '<tr><td>' + esc(f.alias) + '</td><td>' + cell(props[f.name]) + '</td></tr>';
-    });
+    // Fixed public-facing event fields, independent of WebMapper's popup export settings.
+    var isEvent = /disrupt|response/i.test(l.name || '');
+    var rows;
+    if (isEvent) {
+      var fields = [
+        ['Date', ['Date_iso', 'Date', 'Event Date']],
+        ['Country', ['Country']],
+        ['Title', ['Title']],
+        ['Event Type', ['Event Type', 'Event_Type']],
+        ['Sector', ['Sector']],
+        ['Description', ['Description', 'Summary', 'Event Summary']]
+      ];
+      rows = fields.map(function (field) {
+        var value = '';
+        for (var i = 0; i < field[1].length; i++) {
+          var candidate = props[field[1][i]];
+          if (candidate !== undefined && candidate !== null && String(candidate).trim() !== '') {
+            value = candidate;
+            break;
+          }
+        }
+        return '<tr><td>' + esc(field[0]) + '</td><td>' + cell(value) + '</td></tr>';
+      });
+    } else {
+      rows = (l.popup || []).map(function (f) {
+        return '<tr><td>' + esc(f.alias) + '</td><td>' + cell(props[f.name]) + '</td></tr>';
+      });
+    }
     var html = rows.length ? '<table class="wm-popup">' + rows.join('') + '</table>' : '';
     return html + navButton(centerOf(lay), 'wm-nav');
   }
