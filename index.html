@@ -240,6 +240,31 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
 .atlas-sector-grid button[aria-pressed="true"]{background:#d4eafa;color:#0b1f3b}
 .atlas-sector-grid button:focus-visible{outline:2px solid #ffe36b;outline-offset:2px}
 @media(max-width:600px){.leaflet-top.leaflet-right .atlas-sector-panel{width:calc(100vw - 105px)!important}}
+
+/* V11.20 guide dock: independent of title and Leaflet control stacking contexts */
+body > .atlas-guide-panel{position:fixed!important;top:auto!important;left:clamp(10px,3vw,45px)!important;right:clamp(10px,3vw,45px)!important;bottom:clamp(12px,4vh,38px)!important;width:auto!important;max-width:none!important;max-height:min(43vh,340px)!important;overflow-y:auto!important;z-index:10000!important;box-sizing:border-box;display:grid;grid-template-columns:minmax(185px,0.9fr) minmax(220px,1.1fr);gap:4px 22px;align-items:start}
+body > .atlas-guide-panel[hidden]{display:none!important}
+body > .atlas-guide-panel h2,body > .atlas-guide-panel .atlas-guide-hint:first-of-type,body > .atlas-guide-panel .atlas-guide-topics{grid-column:1}
+body > .atlas-guide-panel h3,body > .atlas-guide-panel p[aria-live]{grid-column:2}
+body > .atlas-guide-panel h3{grid-row:1;margin-top:0}
+body > .atlas-guide-panel p[aria-live]{grid-row:2 / span 3}
+body > .atlas-guide-panel .atlas-guide-hint:last-child{grid-column:1 / -1;margin-bottom:0}
+@media(max-width:650px){body > .atlas-guide-panel{display:block;max-height:52vh!important;padding:12px!important}}
+
+/* V11.21: guide occupies upper map space between Explore Events and title */
+body > .atlas-guide-panel{
+ top:12px!important;bottom:auto!important;
+ left:clamp(305px,19vw,340px)!important;
+ right:clamp(405px,25vw,440px)!important;
+ max-height:min(40vh,330px)!important;
+}
+@media(max-width:1050px){
+ body > .atlas-guide-panel{top:125px!important;left:clamp(285px,29vw,325px)!important;right:12px!important;max-height:45vh!important}
+}
+@media(max-width:650px){
+ body > .atlas-guide-panel{top:165px!important;left:12px!important;right:12px!important;max-height:40vh!important;display:block!important}
+ body > .atlas-guide-panel[hidden]{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -1171,6 +1196,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
     ['overview','Getting started','The Atlas maps reported disruptive activity and European responses. Pan and zoom to explore the distribution; select or hover over an event to inspect its recorded details. The Atlas is an aid to assessment, not proof of hostile-state attribution.'],
     ['navigation','Map navigation','Use mouse-wheel, trackpad, double-click or touch gestures to zoom; use the house icon to restore the European extent and the four-corner icon for fullscreen. Drag the map to pan.'],
     ['filters','Explore Events','Open Explore Events to select an inclusive From/To date range, multiple event types and countries. Use the permanent Activity buttons in the separate panel below the title to choose disruptive events, responses or both. Event type and country lists each show three options at a time; scroll or search to find more. Selections apply automatically; Reset clears the selection. The Cluster overlapping events checkbox switches between numbered clusters and automatically spiderfied overlaps. The counter reports matching records and how many of their coordinates fall within the current map view at the selected zoom and pan.'],
+    ['sector','Target sector','The Target sector panel below Display activity offers eight doctrinal sectors: Transport, Defence, Energy, Economic, Communications, Education, Politics/Democracy and Information. Click multiple sectors to combine them; click a selected sector again to remove it. All clears sector choices and includes every record. Changes apply immediately alongside Activity, date, event-type and country filters. Source labels are harmonised for display without altering the original data. Records with ambiguous source sectors remain available under All.'],
     ['magnitude','Disruption Magnitude','The Disruption Magnitude slider increases symbol-size differentiation according to assessed Disruption Magnitude. The Icon opacity slider (20–100%), always available at the lower right alongside the matching-event counter, adjusts transparency of event markers, spiders and clusters; chronology fading remains relative to the chosen opacity. Neither slider changes event selection. Cluster circles also respond to their constituent marker sizes. The score is an analytical assessment, not a physical damage measurement.'],
     ['clusters','Event clusters','Overlapping markers combine into numbered circles. Red (#e90000) represents disruptive activity and black (#000000) represents responses; mixed circles have a red disruptive half and black response half, with white numerals on both. For example, 3 / 2 means three disruptive events and two responses. Hover to read the counts; zoom to separate events where possible.'],
     ['spiders','Spiderfying','Click a cluster to expand its individual markers around their shared location, connected by thin lines. Click the small central × to collapse the spider again when clustering is enabled. Hover over each marker for event details. The expansion persists at the same or closer zoom and collapses when zooming out; some identical-coordinate events expand automatically at close zoom. The displacement is only visual: recorded coordinates do not change.'],
@@ -1209,7 +1235,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
     topics.forEach(function(item){var b=document.createElement('button');b.type='button';b.textContent=item[1];b.dataset.topic=item[0];b.addEventListener('click',function(){clearHighlight();show(item[0]);});topicsBox.appendChild(b);});
     heading=document.createElement('h3');body=document.createElement('p');body.setAttribute('aria-live','polite');panel.appendChild(heading);panel.appendChild(body);
     var footer=document.createElement('p');footer.className='atlas-guide-hint';footer.textContent='The guide is explanatory. Event locations, classifications and scores retain the limitations described above.';panel.appendChild(footer);
-    wrap.appendChild(panel);button.addEventListener('click',function(){setActive(!active);});show('overview');return wrap;
+    document.body.appendChild(panel);button.addEventListener('click',function(){setActive(!active);});show('overview');return wrap;
   };
   var titleHost=document.querySelector('.atlas-brand-text');
   if(titleHost){titleHost.appendChild(guide.onAdd());}
@@ -1217,7 +1243,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
   function identify(target){
     if(!target||!target.closest)return null;
     var rules=[
-      ['.atlas-cluster-icon','clusters'],['.atlas-timeline','chronology'],['.atlas-magnitude','magnitude'],
+      ['.atlas-cluster-icon','clusters'],['.atlas-sector-panel','sector'],['.atlas-activity-panel','responses'],['.atlas-timeline','chronology'],['.atlas-magnitude','magnitude'],
       ['.atlas-explore-toggle','filters'],['.atlas-explore .atlas-dates','filters'],['.atlas-explore fieldset','filters'],['.atlas-explore .atlas-actions','filters'],
       ['.leaflet-control-zoom','navigation'],['.leaflet-top.leaflet-left .leaflet-bar','navigation'],
       ['.leaflet-interactive','spiders']
