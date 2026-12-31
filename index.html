@@ -232,6 +232,14 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
 /* V11.16: consistent left-hand marker-key alignment in all three buttons */
 .atlas-activity-bar button{position:relative;padding-left:30px;justify-content:center}
 .atlas-activity-bar .atlas-activity-dots{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
+
+/* V11.17 target-sector matrix */
+.leaflet-top.leaflet-right .atlas-sector-panel{width:min(390px,calc(100vw - 155px))!important;max-width:none!important;box-sizing:border-box;margin:8px 12px 0 auto!important}
+.atlas-sector-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.atlas-sector-grid button{min-width:0;min-height:43px;overflow-wrap:anywhere;border:1px solid #a4bfd6;background:transparent;color:#e7f3ff;border-radius:5px;padding:6px 4px;font:700 11px/1.25 'Segoe UI',sans-serif;cursor:pointer}
+.atlas-sector-grid button[aria-pressed="true"]{background:#d4eafa;color:#0b1f3b}
+.atlas-sector-grid button:focus-visible{outline:2px solid #ffe36b;outline-offset:2px}
+@media(max-width:600px){.leaflet-top.leaflet-right .atlas-sector-panel{width:calc(100vw - 105px)!important}}
 </style>
 </head>
 <body>
@@ -698,8 +706,9 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
     L.Control.geocoder({ defaultMarkGeocode: true, collapsed: true, position: 'topleft' }).addTo(map);
   }
 
+  // Fixed European opening extent, independent of exported WebMapper bounds.
   function goHome() {
-    if (W.bounds) { map.fitBounds(L.latLngBounds(W.bounds)); } else { map.setView([0, 0], 2); }
+    map.setView([53.0, 14.0], 4, {animate:false});
   }
   function toggleFullscreen() {
     var el = document.documentElement;
@@ -843,6 +852,23 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
         eventItems.push({layer:l,lyr:lyr,p:p,activity:activity,date:String(p.Date_iso||'').slice(0,10),type:String(p['Event Type']||''),country:String(p.Country||'')});
       });
     });
+    // Display-only sector harmonisation; original Sector values remain untouched.
+    function atlasSector(raw){
+      var v=String(raw||'').trim().toLowerCase();
+      var direct={
+        'transport':'Transport','transport and logistics':'Transport',
+        'defence':'Defence','defence industry':'Defence','military and security':'Defence','aerial':'Defence',
+        'energy':'Energy','energy and communications':'Energy',
+        'economic':'Economic',
+        'communications':'Communications','cyber':'Communications',
+        'education':'Education',
+        'politics/democracy':'Politics/Democracy','government':'Politics/Democracy',
+        'information':'Information','hybrid isr':'Information'
+      };
+      return direct[v] || ''; // Ambiguous source sectors remain visible under All.
+    }
+    var sectorChoices=['Transport','Defence','Energy','Economic','Communications','Education','Politics/Democracy','Information'];
+    var selectedSectors=new Set(),sectorButtons=[]; // empty set means All
     var types=Array.from(new Set(eventItems.map(function(x){return x.type;}).filter(Boolean))).sort();
     var countries=Array.from(new Set(eventItems.map(function(x){return x.country;}).filter(Boolean))).sort();
     var panel,button,count,error,start,end,activity,typesBox,countriesBox,opacityBox,activityButtons=[];
@@ -897,7 +923,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
       return (!state.start || it.date>=state.start) && (!state.end || it.date<=state.end) &&
         (!state.types.length || state.types.indexOf(it.type)>=0) &&
         (!state.countries.length || state.countries.indexOf(it.country)>=0) &&
-        (state.activity==='both' || it.activity===state.activity) && (!timelineActive || (it.date && it.date<=timelineDay));
+        (state.activity==='both' || it.activity===state.activity) && (selectedSectors.size===0 || selectedSectors.has(atlasSector(it.p.Sector))) && (!timelineActive || (it.date && it.date<=timelineDay));
     }
       /* Cluster only currently selected, screen-overlapping point markers.
          The source features and their popups remain untouched. */
@@ -1049,6 +1075,27 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
         d.appendChild(heading);d.appendChild(activityBar);return d;
       };
       activityControl.addTo(map);
+      var sectorControl=L.control({position:'topright'});
+      sectorControl.onAdd=function(){
+        var box=L.DomUtil.create('div','wm-box atlas-sector-panel');
+        L.DomEvent.disableClickPropagation(box);L.DomEvent.disableScrollPropagation(box);
+        var heading=document.createElement('div');heading.className='atlas-activity-heading';heading.textContent='Target sector';box.appendChild(heading);
+        var grid=document.createElement('div');grid.className='atlas-sector-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','Target sector');
+        sectorChoices.concat(['All']).forEach(function(name){
+          var b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-pressed',String(name==='All'));
+          b.addEventListener('click',function(){
+            if(name==='All'){selectedSectors.clear();}
+            else if(selectedSectors.has(name)){selectedSectors.delete(name);}
+            else {selectedSectors.add(name);}
+            syncSector();applyCurrent();
+          });
+          grid.appendChild(b);sectorButtons.push({button:b,name:name});
+        });
+        box.appendChild(grid);return box;
+      };
+      sectorControl.addTo(map);
+      function syncSector(){sectorButtons.forEach(function(entry){entry.button.setAttribute('aria-pressed',String(entry.name==='All' ? selectedSectors.size===0 : selectedSectors.has(entry.name)));});}
+
       function syncActivityButtons(){activityButtons.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.activity===activity.value));});}
 
       function makeMulti(title,values){var f=document.createElement('fieldset');var leg=document.createElement('legend');leg.textContent=title+' (multiple)';f.appendChild(leg);var search=document.createElement('input');search.type='search';search.placeholder='Find '+title.toLowerCase();search.setAttribute('aria-label','Search '+title.toLowerCase());f.appendChild(search);var box=document.createElement('div');box.className='atlas-options';options(box,values);f.appendChild(box);search.addEventListener('input',function(){var q=search.value.toLowerCase();box.querySelectorAll('label').forEach(function(l){l.style.display=l.textContent.toLowerCase().includes(q)?'flex':'none';});});panel.appendChild(f);return box;}
@@ -1081,7 +1128,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
       }
       [start,end].forEach(function(el){el.addEventListener('change',applyCurrent);});
       [typesBox,countriesBox].forEach(function(box){box.addEventListener('change',applyCurrent);});
-      reset.addEventListener('click',function(){start.value='';end.value='';activity.value='both';syncActivityButtons();clearChoices(typesBox);clearChoices(countriesBox);typesBox.parentElement.querySelector('input[type=search]').value='';countriesBox.parentElement.querySelector('input[type=search]').value='';[typesBox,countriesBox].forEach(function(box){box.querySelectorAll('label').forEach(function(l){l.style.display='flex';});});state={start:'',end:'',types:[],countries:[],activity:'both'};error.textContent='';configureTimeline();});
+      reset.addEventListener('click',function(){start.value='';end.value='';activity.value='both';syncActivityButtons();selectedSectors.clear();syncSector();clearChoices(typesBox);clearChoices(countriesBox);typesBox.parentElement.querySelector('input[type=search]').value='';countriesBox.parentElement.querySelector('input[type=search]').value='';[typesBox,countriesBox].forEach(function(box){box.querySelectorAll('label').forEach(function(l){l.style.display='flex';});});state={start:'',end:'',types:[],countries:[],activity:'both'};error.textContent='';configureTimeline();});
       return wrap;
     };
     var tc=L.control({position:'bottomright'});
@@ -1128,7 +1175,7 @@ html,body,#map,.leaflet-container,.leaflet-pane,.leaflet-map-pane{background-col
     ['clusters','Event clusters','Overlapping markers combine into numbered circles. Red (#e90000) represents disruptive activity and black (#000000) represents responses; mixed circles have a red disruptive half and black response half, with white numerals on both. For example, 3 / 2 means three disruptive events and two responses. Hover to read the counts; zoom to separate events where possible.'],
     ['spiders','Spiderfying','Click a cluster to expand its individual markers around their shared location, connected by thin lines. Click the small central × to collapse the spider again when clustering is enabled. Hover over each marker for event details. The expansion persists at the same or closer zoom and collapses when zooming out; some identical-coordinate events expand automatically at close zoom. The displacement is only visual: recorded coordinates do not change.'],
     ['chronology','Event chronology','Applying both From and To dates activates the timeline and switches clustering off: overlapping events spiderfy automatically so their individual locations remain visible. The Spider spread slider then appears above Icon opacity, allowing display-only spider arms to be shortened without changing recorded coordinates. The Cluster overlapping events checkbox can restore clustering. Move forward to reveal events at their recorded dates; newly reached events appear at full opacity for two seconds, then fade to 30%. Moving backwards removes later events. Resetting dates restores clustering.'],
-    ['responses','Disruptive activity and responses','Use the always-visible Disruptive Events, Response Events or Both buttons in the panel beneath the title. Governmental responses are recorded separately and do not in themselves verify attribution of the underlying incident.'],
+    ['responses','Disruptive activity and responses','Use the Activity buttons beneath the title and the Target sector matrix below them. Select one or more target sectors; selecting All clears the sector selection. Sector categories are harmonised for display; ambiguous source classifications remain available under All. Governmental responses are recorded separately and do not in themselves verify attribution of the underlying incident.'],
     ['limitations','Interpretation and limitations','Records are based on open-source reporting with differing attribution confidence and geographic precision. Inclusion does not establish Russian or other foreign-state responsibility. Display locations may be representative; use the underlying reporting and methodological qualifications when drawing conclusions.']
   ];
   var guide=L.control({position:'bottomright'}),wrap,button,panel,heading,body,topicsBox,highlight=null,active=false,current='overview',openedExplore=false;
